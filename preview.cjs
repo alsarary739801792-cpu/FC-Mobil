@@ -1,0 +1,2 @@
+const http=require('http'),fs=require('fs');http.createServer((req,res)=>{if(req.url.startsWith('/api/state')){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({role:'owner',revision:'preview',data:Array.from({length:12},()=>Array.from({length:6},()=>({played:3,wins:2,losses:1,draws:0,points:6,gd:2,h2h:-1})))}));}else{res.setHeader('Content-Type','text/html; charset=utf-8');res.end(fs.readFileSync(__dirname+'/.sites-checkout/dist/index.html'));}}).listen(4173,'127.0.0.1',()=>console.log('http://127.0.0.1:4173'));
+

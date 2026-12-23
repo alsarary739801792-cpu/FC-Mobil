@@ -1,0 +1,17 @@
+const fs=require('fs');
+const base=__dirname+'/.sites-checkout/';
+let p=fs.readFileSync(base+'worker/page.html','utf8');
+p=p.replace('points:0,gd:0','points:0,gd:0,h2h:0').replace('Number.isSafeInteger(p.gd)&&','Number.isSafeInteger(p.gd)&&(p.h2h===undefined||Number.isSafeInteger(p.h2h))&&').replace('gd:p.gd}', 'gd:p.gd,h2h:p.h2h??0}').replace("gd:'الفارق'","gd:'فارق الأهداف',h2h:'فارق المواجهة'").replace('والنقاط والفارق يدويًا','والنقاط وفارق الأهداف وفارق المواجهة يدويًا').replace('min-width:700px','min-width:800px').replace('<th class="metric">الفارق</th>','<th class="metric">فارق الأهداف</th><th class="metric">فارق المواجهة</th>').replaceAll("field!=='gd'","!['gd','h2h'].includes(field)").replace("field==='gd'?'+'","['gd','h2h'].includes(field)?'+'");
+p=p.replace("const keys=await api('share');const u=location.origin+'/#'+mode+'='+keys[mode==='view'?'viewKey':'editKey'];","const u=mode==='view'?location.origin+'/':location.origin+'/#edit='+(await api('share')).editKey;");
+p=p.replace("if(r.data)data=normalize(r.data);else{","if(r.data)data=normalize(r.data);else if(role==='owner'){");
+p=p.replace("ready=true;document.querySelector('#status')", "ready=true;document.querySelector('#signin').hidden=role!=='viewer'||!!sharedKey;document.querySelector('#status')");
+fs.writeFileSync(base+'worker/page.html',p);
+let w=fs.readFileSync(base+'worker/index.js','utf8');
+w=w.replace("p&&fields.every", "p&&(p.h2h===undefined||Number.isSafeInteger(p.h2h))&&fields.every");
+w=w.replace("const viewer=editor||!!(state&&key===state.viewKey);",'');
+w=w.replace("if(!viewer)return json({error:'افتح رابط المشاركة أو سجّل الدخول كمنظم'},403);",'');
+fs.writeFileSync(base+'worker/index.js',w);
+let t=fs.readFileSync(base+'scripts/test.mjs','utf8').replace("assert.equal((await call('state')).status,403)","assert.equal((await call('state')).status,200);assert.equal((await call('state','PUT',{data,revision:'1'})).status,403);assert.equal((await call('share')).status,403)");
+t=t.replace('data[0][0].points=12;', 'data[0][0].points=12;data[0][0].h2h=-3;');
+t=t.replace('assert.equal(view.data[0][0].points,12);',"assert.equal(view.data[0][0].points,12);assert.equal(view.data[0][0].h2h,-3);data[0][0].h2h=1.5;assert.equal((await call('state','PUT',{data,revision:view.revision},keys.editKey)).status,400);data[0][0].h2h=-3;");
+fs.writeFileSync(base+'scripts/test.mjs',t);
